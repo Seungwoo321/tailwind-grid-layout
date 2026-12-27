@@ -2,6 +2,7 @@
   "name": "tailwind-grid-layout-examples",
   "version": "0.0.0",
   "private": true,
+  "packageManager": "pnpm@12.31.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,16 +10,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
     "tailwind-grid-layout": "^1.1.0-beta.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.1.8",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.5.2",
-    "tailwindcss": "^4.1.8",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"
   }

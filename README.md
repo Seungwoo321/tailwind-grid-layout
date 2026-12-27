@@ -270,6 +270,20 @@ const responsiveLayouts = generateResponsiveLayouts(items, breakpoints, cols)
 | Responsive | Yes | Yes |
 | External CSS | Required | Not needed |
 
+## Local development
+
+Use Node.js 26.15.1 LTS from `.node-version` and pnpm 12.31.0 from `package.json`. The library continues to support Node.js 20 and later. CI also checks Node.js 20 and 22. The example has its own lockfile and uses the published library.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm test
+pnpm test:coverage
+pnpm build
+pnpm build:storybook
+(cd examples && pnpm install --frozen-lockfile && pnpm build)
+```
+
 ## License
 
 MIT © [Seungwoo, Lee](./LICENSE)

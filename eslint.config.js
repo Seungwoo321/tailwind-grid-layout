@@ -9,7 +9,9 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'examples/dist/**',
       'node_modules/**',
+      '.local/**',
       'coverage/**',
       'storybook-static/**',
       'site-dist/**',
