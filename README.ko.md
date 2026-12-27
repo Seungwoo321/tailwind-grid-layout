@@ -267,6 +267,20 @@ const responsiveLayouts = generateResponsiveLayouts(items, breakpoints, cols)
 | 반응형 | Yes | Yes |
 | 외부 CSS | 필요 | 불필요 |
 
+## 로컬 개발
+
+`.node-version`에 지정한 Node.js 26.15.1 LTS와 `package.json`의 pnpm 12.31.0을 사용합니다. 라이브러리는 Node.js 20 이상을 계속 지원하며 CI에서 20과 22도 검사합니다. 예제는 별도 잠금 파일과 배포된 라이브러리를 사용합니다.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm test
+pnpm test:coverage
+pnpm build
+pnpm build:storybook
+(cd examples && pnpm install --frozen-lockfile && pnpm build)
+```
+
 ## 라이선스
 
 MIT © [Seungwoo, Lee](./LICENSE)

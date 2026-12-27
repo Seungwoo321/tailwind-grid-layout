@@ -9,21 +9,26 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [20.x, 22.x]
-    
+        node-version: [development, 20.x, 22.x]
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - name: Setup development Node.js
+        if: matrix.node-version == 'development'
+        uses: actions/setup-node@v7
         with:
-          version: 10.11.0
+          node-version-file: .node-version
 
-      - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+      - name: Setup compatibility Node.js
+        if: matrix.node-version != 'development'
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -40,9 +45,20 @@ jobs:
       - name: Build library
         run: pnpm build:lib
 
+      - name: Build Storybook
+        if: matrix.node-version == 'development'
+        run: pnpm build:storybook
+
+      - name: Build the standalone example
+        if: matrix.node-version == 'development'
+        working-directory: examples
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
       - name: Upload coverage reports
         if: matrix.node-version == '20.x'
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/coverage-final.json
