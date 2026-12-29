@@ -1,68 +1,61 @@
-name: Publish Package
+name: Publish packages
 
 on:
-  push:
-    branches:
-      - main
-      - develop
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  publish:
+  verify:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      pull-requests: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Update npm for trusted publishing
-        run: npm install -g npm@latest
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10.11.0
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build
-        run: pnpm build
-
-      - name: Configure Git
+      - name: Match tag with promoted main and package versions
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          set -eu
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$(git rev-parse HEAD)"
+          for manifest in packages/*/package.json; do
+            test "v$(node -p "require('./$manifest').version")" = "$GITHUB_REF_NAME"
+          done
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:browser
+      - run: pnpm build:storybook
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-packages
+          include-hidden-files: true
+          path: .local/tmp/packages/*.tgz
+          if-no-files-found: error
 
-      - name: Publish Beta (develop branch)
-        if: github.ref == 'refs/heads/develop' && !contains(github.event.head_commit.message, '[skip ci]')
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx release-it --preRelease=beta --ci
-
-      - name: Publish Release (main branch)
-        if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]')
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx release-it --ci
-
-      - name: Create PR to sync main to develop
-        if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]')
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-packages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11.5.2
+      - name: Publish verified archives in dependency order
         run: |
-          gh pr create --base develop --head main \
-            --title "chore: sync release from main [skip ci]" \
-            --body "Sync release commits from main to develop. [skip ci]" \
-            && gh pr merge --merge || true
+          set -eu
+          for package in core react vue svelte angular; do
+            npm publish "./tailwind-grid-layout-$package-${GITHUB_REF_NAME#v}.tgz" --access public --provenance
+          done

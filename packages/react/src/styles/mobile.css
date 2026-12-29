@@ -1,0 +1,74 @@
+html {
+  touch-action: manipulation;
+}
+
+body.grid-dragging {
+  touch-action: none !important;
+  overflow: hidden;
+}
+
+.tailwind-grid-layout,
+.tailwind-grid-layout [data-grid-id],
+.grid-drag-handle {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+
+.tailwind-grid-layout [data-grid-id],
+.grid-drag-handle {
+  touch-action: none;
+}
+
+.tailwind-grid-layout [data-grid-id] {
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+}
+
+.grid-drag-handle {
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .react-grid-layout__resize-handle {
+    width: 44px !important;
+    height: 44px !important;
+    background-size: 20px 20px;
+    padding: 12px !important;
+  }
+  
+  .tailwind-grid-layout .resize-handle-n,
+  .tailwind-grid-layout .resize-handle-s {
+    height: 44px !important;
+    width: 100px !important;
+  }
+  
+  .tailwind-grid-layout .resize-handle-e,
+  .tailwind-grid-layout .resize-handle-w {
+    width: 44px !important;
+    height: 100px !important;
+  }
+}
+
+.tailwind-grid-layout.dragging *,
+.tailwind-grid-layout.resizing * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+}
+
+.tailwind-grid-layout.dragging [data-grid-id],
+.tailwind-grid-layout.resizing [data-grid-id] {
+  transition: none !important;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .tailwind-grid-layout [data-grid-id]:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}

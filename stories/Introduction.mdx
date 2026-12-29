@@ -1,11 +1,10 @@
-{/* Introduction.mdx */}
 import { Meta } from '@storybook/addon-docs/blocks'
 
 <Meta title="Introduction" />
 
 # Tailwind Grid Layout
 
-A Tailwind CSS-based alternative to React Grid Layout.
+Explore the React adapter for Tailwind Grid Layout. Vue, Svelte and Angular use the same layout engine.
 
 ## Features
 
@@ -18,16 +17,27 @@ A Tailwind CSS-based alternative to React Grid Layout.
 ## Installation
 
 ```bash
-npm install tailwind-grid-layout
+npm install @tailwind-grid-layout/react@2 @tailwind-grid-layout/core@2
 # or
-pnpm add tailwind-grid-layout
+pnpm add @tailwind-grid-layout/react@2 @tailwind-grid-layout/core@2
 ```
 
 ## Quick Start
 
+In your app’s `src/style.css` add the Tailwind sources below. Use a client component for the interactive grid.
+
+```css
+@import "tailwindcss";
+@source "../node_modules/@tailwind-grid-layout/core/dist";
+@source "../node_modules/@tailwind-grid-layout/react/dist";
+```
+
 ```tsx
-import { GridContainer } from 'tailwind-grid-layout'
-import type { GridItem } from 'tailwind-grid-layout'
+'use client'
+
+import { useState } from 'react'
+import { GridContainer } from '@tailwind-grid-layout/react'
+import type { GridItem } from '@tailwind-grid-layout/react'
 
 const items: GridItem[] = [
   { id: '1', x: 0, y: 0, w: 4, h: 2 },

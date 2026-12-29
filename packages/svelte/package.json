@@ -1,0 +1,65 @@
+{
+  "name": "@tailwind-grid-layout/svelte",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Svelte adapter for @tailwind-grid-layout/core \u2014 a Tailwind CSS grid layout system with drag, resize, and responsive support.",
+  "keywords": [
+    "svelte",
+    "grid",
+    "layout",
+    "tailwind",
+    "tailwindcss",
+    "drag",
+    "drop",
+    "resize",
+    "responsive"
+  ],
+  "homepage": "https://github.com/Seungwoo321/tailwind-grid-layout",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Seungwoo321/tailwind-grid-layout.git",
+    "directory": "packages/svelte"
+  },
+  "license": "MIT",
+  "author": "Seungwoo321",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "svelte": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "svelte-package -i src -o dist && rm -rf dist/__tests__",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@tailwind-grid-layout/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0",
+    "tailwindcss": "^4.1.8"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^2.3.7",
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "@testing-library/svelte": "^5.2.6",
+    "svelte": "^5.16.0",
+    "svelte-check": "^4.1.4"
+  }
+}

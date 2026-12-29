@@ -1,15 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { useState } from 'react'
-import { ResponsiveGridContainer, WidthProvider } from '../../src'
-import type { BreakpointLayouts } from '../../src/types'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../src/components/ui/card'
+import { ResponsiveGridContainer, WidthProvider } from '../../packages/react/src'
+import type { BreakpointLayouts } from '../../packages/react/src/types'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../packages/react/src/components/ui/card'
 
 const ResponsiveGridWithWidth = WidthProvider(ResponsiveGridContainer)
 
-/**
- * 실제 대시보드 사용 예제입니다.
- */
 const meta: Meta<typeof ResponsiveGridContainer> = {
   title: 'Examples/Dashboard',
   component: ResponsiveGridContainer,
@@ -25,11 +22,8 @@ const meta: Meta<typeof ResponsiveGridContainer> = {
 export default meta
 type Story = StoryObj
 
-/**
- * 분석 대시보드 예제입니다.
- * 다양한 위젯을 드래그하여 원하는 레이아웃을 구성할 수 있습니다.
- */
 export const AnalyticsDashboard: Story = {
+  parameters: { docs: { description: { story: "분석 대시보드 예제입니다.\n다양한 위젯을 드래그하여 원하는 레이아웃을 구성할 수 있습니다." } } },
   render: () => {
     const [layouts, setLayouts] = useState<BreakpointLayouts>({
       lg: [
@@ -213,10 +207,8 @@ export const AnalyticsDashboard: Story = {
   },
 }
 
-/**
- * 간단한 위젯 대시보드입니다.
- */
 export const SimpleWidgets: Story = {
+  parameters: { docs: { description: { story: "간단한 위젯 대시보드입니다." } } },
   render: () => {
     const [layouts, setLayouts] = useState<BreakpointLayouts>({
       lg: [

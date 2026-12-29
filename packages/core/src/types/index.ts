@@ -1,0 +1,72 @@
+export interface GridPosition {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+export interface GridItem extends GridPosition {
+  id: string
+  minW?: number
+  minH?: number
+  maxW?: number
+  maxH?: number
+  isDraggable?: boolean
+  isResizable?: boolean
+  static?: boolean
+  className?: string
+}
+
+export interface GridConfig {
+  cols: number
+  rowHeight: number
+  gap: number
+  margin?: [number, number]
+  containerPadding?: [number, number]
+  maxRows?: number
+  isDraggable?: boolean
+  isResizable?: boolean
+  preventCollision?: boolean
+  allowOverlap?: boolean
+  isBounded?: boolean
+  verticalCompact?: boolean
+  compactType?: 'vertical' | 'horizontal' | null
+  resizeHandles?: Array<'s' | 'w' | 'e' | 'n' | 'sw' | 'nw' | 'se' | 'ne'>
+  draggableCancel?: string
+  onLayoutChange?: (layout: GridItem[]) => void
+  onDragStart?: (layout: GridItem[], oldItem: GridItem, newItem: GridItem, placeholder: GridItem, e: MouseEvent | TouchEvent | PointerEvent, element: HTMLElement) => void
+  onDrag?: (layout: GridItem[], oldItem: GridItem, newItem: GridItem, placeholder: GridItem, e: MouseEvent | TouchEvent | PointerEvent, element: HTMLElement) => void
+  onDragStop?: (layout: GridItem[], oldItem: GridItem, newItem: GridItem, placeholder: GridItem, e: MouseEvent | TouchEvent | PointerEvent, element: HTMLElement) => void
+  onResizeStart?: (layout: GridItem[], oldItem: GridItem, newItem: GridItem, placeholder: GridItem, e: MouseEvent | TouchEvent | PointerEvent, element: HTMLElement) => void
+  onResize?: (layout: GridItem[], oldItem: GridItem, newItem: GridItem, placeholder: GridItem, e: MouseEvent | TouchEvent | PointerEvent, element: HTMLElement) => void
+  onResizeStop?: (layout: GridItem[], oldItem: GridItem, newItem: GridItem, placeholder: GridItem, e: MouseEvent | TouchEvent | PointerEvent, element: HTMLElement) => void
+  onDrop?: (layout: GridItem[], item: GridItem, e: Event) => void
+}
+
+export interface DragState {
+  isDragging: boolean
+  draggedItem: string | null
+  dragOffset: { x: number; y: number }
+  placeholder: GridPosition | null
+  originalPosition?: GridPosition | null
+  currentMousePos?: { x: number; y: number }
+}
+
+export interface ResizeState {
+  isResizing: boolean
+  resizedItem: string | null
+  resizeHandle: ResizeHandle | null
+  startSize: { w: number; h: number }
+  startPos: { x: number; y: number }
+  originalPos?: { x: number; y: number }
+  currentPixelSize: { w: number; h: number }
+  currentPixelPos: { x: number; y: number }
+  isColliding?: boolean
+}
+
+export type ResizeHandle = 's' | 'w' | 'e' | 'n' | 'sw' | 'nw' | 'se' | 'ne'
+export type CompactType = 'vertical' | 'horizontal' | null
+
+export interface BreakpointLayouts {
+  [breakpoint: string]: GridItem[]
+}

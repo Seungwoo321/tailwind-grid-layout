@@ -1,14 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { useState } from 'react'
-import { ResponsiveGridContainer, WidthProvider } from '../../src'
-import type { BreakpointLayouts } from '../../src'
+import { ResponsiveGridContainer, WidthProvider } from '../../packages/react/src'
+import type { BreakpointLayouts } from '../../packages/react/src'
 
 const ResponsiveGridWithWidth = WidthProvider(ResponsiveGridContainer)
 
-/**
- * ResponsiveGridContainer는 브레이크포인트별로 다른 레이아웃을 지원하는 반응형 그리드입니다.
- */
 const meta: Meta<typeof ResponsiveGridContainer> = {
   title: 'Components/ResponsiveGridContainer',
   component: ResponsiveGridContainer,
@@ -81,11 +78,8 @@ const defaultLayouts: BreakpointLayouts = {
   ],
 }
 
-/**
- * 기본 반응형 그리드입니다.
- * 브라우저 창 크기를 조절하여 레이아웃 변화를 확인하세요.
- */
 export const Default: Story = {
+  parameters: { docs: { description: { story: "기본 반응형 그리드입니다.\n브라우저 창 크기를 조절하여 레이아웃 변화를 확인하세요." } } },
   args: {
     rowHeight: 80,
     gap: 16,
@@ -105,9 +99,9 @@ export const Default: Story = {
         </div>
 
         <ResponsiveGridWithWidth
-          layouts={layouts}
-          onLayoutChange={(layout, allLayouts) => setLayouts(allLayouts)}
           {...args}
+          layouts={layouts}
+          onLayoutChange={(_layout, allLayouts) => setLayouts(allLayouts)}
           className="bg-white rounded border border-slate-200"
         >
           {(item) => (
@@ -124,10 +118,8 @@ export const Default: Story = {
   },
 }
 
-/**
- * 커스텀 브레이크포인트와 컬럼 수를 사용합니다.
- */
 export const CustomBreakpoints: Story = {
+  parameters: { docs: { description: { story: "커스텀 브레이크포인트와 컬럼 수를 사용합니다." } } },
   render: () => {
     const customBreakpoints = {
       desktop: 1440,
@@ -181,7 +173,7 @@ export const CustomBreakpoints: Story = {
           cols={customCols}
           rowHeight={80}
           gap={16}
-          onLayoutChange={(layout, allLayouts) => setLayouts(allLayouts as typeof customLayouts)}
+          onLayoutChange={(_layout, allLayouts) => setLayouts(allLayouts as typeof customLayouts)}
           className="bg-white rounded border border-slate-200"
         >
           {(item) => (
@@ -196,10 +188,8 @@ export const CustomBreakpoints: Story = {
   },
 }
 
-/**
- * 대시보드 레이아웃 예제입니다.
- */
 export const Dashboard: Story = {
+  parameters: { docs: { description: { story: "대시보드 레이아웃 예제입니다." } } },
   render: () => {
     const dashboardLayouts: BreakpointLayouts = {
       lg: [
@@ -258,7 +248,7 @@ export const Dashboard: Story = {
 
         <ResponsiveGridWithWidth
           layouts={layouts}
-          onLayoutChange={(layout, allLayouts) => setLayouts(allLayouts)}
+          onLayoutChange={(_layout, allLayouts) => setLayouts(allLayouts)}
           rowHeight={60}
           gap={12}
           className="rounded"

@@ -1,0 +1,53 @@
+{
+  "name": "@tailwind-grid-layout/core",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Framework-agnostic grid layout engine \u2014 collision detection, compaction, and drag/resize math in pure TypeScript. No framework dependency.",
+  "keywords": [
+    "grid",
+    "layout",
+    "drag",
+    "drop",
+    "resize",
+    "headless",
+    "framework-agnostic",
+    "react-grid-layout"
+  ],
+  "homepage": "https://github.com/Seungwoo321/tailwind-grid-layout",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Seungwoo321/tailwind-grid-layout.git",
+    "directory": "packages/core"
+  },
+  "license": "MIT",
+  "author": "Seungwoo321",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "clsx": "^2.1.0",
+    "tailwind-merge": "^2.2.1"
+  }
+}

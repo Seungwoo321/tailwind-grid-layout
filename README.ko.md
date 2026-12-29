@@ -1,10 +1,8 @@
 # Tailwind Grid Layout
 
-React용 현대적이고 가벼운 그리드 레이아웃 시스템. Tailwind CSS로 구축되었으며, react-grid-layout의 강력한 대안입니다.
+React, Vue, Svelte, Angular에서 타일을 이동하고 크기를 조절하는 그리드입니다. 레이아웃 계산은 공통 TypeScript 패키지가 담당합니다. 아래 예제는 React 기준입니다.
 
-[![npm version](https://img.shields.io/npm/v/tailwind-grid-layout.svg)](https://www.npmjs.com/package/tailwind-grid-layout)
-[![license](https://img.shields.io/npm/l/tailwind-grid-layout.svg)](https://github.com/Seungwoo321/tailwind-grid-layout/blob/main/LICENSE)
-[![bundle size](https://img.shields.io/bundlephobia/minzip/tailwind-grid-layout)](https://bundlephobia.com/package/tailwind-grid-layout)
+[v2 · React / Vue / Svelte / Angular](docs/frameworks.md) · [1.x → 2.0](docs/release-notes.md)
 
 > [Live Demo](https://tailwind-grid-layout.pages.dev/) | [Storybook](https://tailwind-grid-layout-storybook.pages.dev/)
 
@@ -14,8 +12,6 @@ React용 현대적이고 가벼운 그리드 레이아웃 시스템. Tailwind CS
 
 ## 특징
 
-- **react-grid-layout과 완벽한 기능 호환**
-- **경량화** - 더 작은 번들 크기 (~15KB gzip)
 - **Tailwind 네이티브** - Tailwind CSS v4 기반
 - **반응형** - 모든 화면 크기 지원
 - **모바일 터치** - 터치 디바이스 완전 지원
@@ -25,20 +21,30 @@ React용 현대적이고 가벼운 그리드 레이아웃 시스템. Tailwind CS
 ## 설치
 
 ```bash
-npm install tailwind-grid-layout
+npm install @tailwind-grid-layout/react@2 @tailwind-grid-layout/core@2
 ```
 
 ### 요구사항
 
-- React 19+
-- Tailwind CSS 4.x
+- React 19.1.0
+- Tailwind CSS ^4.1.8
 
 ## 빠른 시작
 
+앱의 `src/style.css`에 다음 Tailwind 소스를 추가하세요. 그리드는 클라이언트 컴포넌트에서 렌더링하세요.
+
+```css
+@import "tailwindcss";
+@source "../node_modules/@tailwind-grid-layout/core/dist";
+@source "../node_modules/@tailwind-grid-layout/react/dist";
+```
+
 ```tsx
+'use client'
+
 import { useState } from 'react'
-import { GridContainer } from 'tailwind-grid-layout'
-import type { GridItem } from 'tailwind-grid-layout'
+import { GridContainer } from '@tailwind-grid-layout/react'
+import type { GridItem } from '@tailwind-grid-layout/react'
 
 const initialItems: GridItem[] = [
   { id: '1', x: 0, y: 0, w: 3, h: 2 },
@@ -132,7 +138,7 @@ function App() {
 브레이크포인트 기반 반응형 그리드.
 
 ```tsx
-import { ResponsiveGridContainer, WidthProvider } from 'tailwind-grid-layout'
+import { ResponsiveGridContainer, WidthProvider } from '@tailwind-grid-layout/react'
 
 const ResponsiveGrid = WidthProvider(ResponsiveGridContainer)
 
@@ -170,13 +176,20 @@ GridContainer의 모든 props를 상속하며, `items`, `cols`, `onLayoutChange`
 
 외부 드래그 앤 드롭을 지원하는 그리드.
 
+드롭 콜백은 배치 후보를 전달합니다. 저장 전에 ID 중복과 충돌을 확인하고 행 제한이 있다면 범위도 검사하세요.
+
 ```tsx
-import { DroppableGridContainer } from 'tailwind-grid-layout'
+import { checkCollision, DroppableGridContainer } from '@tailwind-grid-layout/react'
 
 <DroppableGridContainer
   items={items}
   droppingItem={{ w: 2, h: 2 }}
-  onDrop={(newItem) => setItems([...items, newItem])}
+  preventCollision
+  onDrop={candidate => setItems(current =>
+    current.some(item => item.id === candidate.id || checkCollision(item, candidate))
+      ? current
+      : [...current, candidate]
+  )}
 >
   {(item) => <div>아이템 {item.id}</div>}
 </DroppableGridContainer>
@@ -196,7 +209,7 @@ GridContainer의 모든 props를 상속하며, `onDrop`은 제외됩니다.
 ResponsiveGridContainer에 너비를 제공하는 HOC.
 
 ```tsx
-import { ResponsiveGridContainer, WidthProvider } from 'tailwind-grid-layout'
+import { ResponsiveGridContainer, WidthProvider } from '@tailwind-grid-layout/react'
 
 const ResponsiveGrid = WidthProvider(ResponsiveGridContainer)
 
@@ -247,25 +260,14 @@ const ResponsiveGrid = WidthProvider(ResponsiveGridContainer)
 ## 유틸리티 함수
 
 ```tsx
-import { generateLayouts, generateResponsiveLayouts } from 'tailwind-grid-layout'
+import { generateLayouts, generateResponsiveLayouts } from '@tailwind-grid-layout/react'
 
 // 아이템에서 레이아웃 생성
 const layout = generateLayouts(items)
 
 // 반응형 레이아웃 생성
-const responsiveLayouts = generateResponsiveLayouts(items, breakpoints, cols)
+const responsiveLayouts = generateResponsiveLayouts(items, { lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 })
 ```
-
-## react-grid-layout과 비교
-
-| 기능 | react-grid-layout | tailwind-grid-layout |
-|------|-------------------|---------------------|
-| 번들 크기 | ~30KB | ~15KB |
-| Tailwind 네이티브 | No | Yes |
-| TypeScript | Yes | Yes |
-| 터치 지원 | Yes | Yes |
-| 반응형 | Yes | Yes |
-| 외부 CSS | 필요 | 불필요 |
 
 ## 라이선스
 

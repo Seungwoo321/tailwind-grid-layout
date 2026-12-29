@@ -1,0 +1,59 @@
+{
+  "name": "@tailwind-grid-layout/react",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "React adapter for @tailwind-grid-layout/core \u2014 a Tailwind CSS grid layout system. A lightweight alternative to react-grid-layout.",
+  "keywords": [
+    "react",
+    "grid",
+    "layout",
+    "tailwind",
+    "tailwindcss",
+    "drag",
+    "drop",
+    "resize",
+    "responsive",
+    "react-grid-layout"
+  ],
+  "homepage": "https://github.com/Seungwoo321/tailwind-grid-layout",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Seungwoo321/tailwind-grid-layout.git",
+    "directory": "packages/react"
+  },
+  "license": "MIT",
+  "author": "Seungwoo321",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tailwind-grid-layout/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "tailwindcss": "^4.1.8"
+  }
+}

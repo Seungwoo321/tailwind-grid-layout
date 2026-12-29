@@ -1,10 +1,10 @@
-import React, { useState } from 'react'
-import { GridContainer, GridItem } from 'tailwind-grid-layout'
+import { useState } from 'react'
+import { GridContainer, GridItem } from '@tailwind-grid-layout/react'
 
 export function AdvancedExample() {
   const [items, setItems] = useState<GridItem[]>([
     { id: '1', x: 0, y: 0, w: 4, h: 2, minW: 2, minH: 2, maxW: 6 },
-    { id: '2', x: 4, y: 0, w: 4, h: 2, static: true }, // Static item
+    { id: '2', x: 4, y: 0, w: 4, h: 2, static: true },
     { id: '3', x: 8, y: 0, w: 4, h: 2 },
     { id: '4', x: 0, y: 2, w: 6, h: 3 },
     { id: '5', x: 6, y: 2, w: 6, h: 3 },
@@ -34,8 +34,7 @@ export function AdvancedExample() {
     <div className="p-4 bg-gray-50 min-h-screen">
       <h1 className="text-2xl font-bold mb-4">Advanced Grid Example</h1>
 
-      {/* Controls */}
-      <div className="mb-4 p-4 bg-white rounded-lg shadow-sm">
+      <div role="group" aria-label="Grid controls" className="mb-4 p-4 bg-white rounded-lg shadow-sm">
         <div className="flex flex-wrap gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Compact Type:</label>
@@ -88,7 +87,6 @@ export function AdvancedExample() {
         </div>
       </div>
 
-      {/* Grid */}
       <GridContainer
         items={items}
         cols={12}

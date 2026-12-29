@@ -1,0 +1,56 @@
+{
+  "name": "@tailwind-grid-layout/angular",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Angular adapter for @tailwind-grid-layout/core — a Tailwind CSS grid layout system with drag, resize, and responsive support.",
+  "keywords": [
+    "angular",
+    "grid",
+    "layout",
+    "tailwind",
+    "tailwindcss",
+    "drag",
+    "drop",
+    "resize",
+    "responsive"
+  ],
+  "homepage": "https://github.com/Seungwoo321/tailwind-grid-layout",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Seungwoo321/tailwind-grid-layout.git",
+    "directory": "packages/angular"
+  },
+  "license": "MIT",
+  "author": "Seungwoo321",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "ngc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@tailwind-grid-layout/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "@angular/common": "^19.0.0",
+    "@angular/core": "^19.0.0",
+    "tailwindcss": "^4.1.8"
+  },
+  "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^2.6.0",
+    "@angular/build": "^19.1.0",
+    "@angular/common": "^19.1.0",
+    "@angular/compiler": "^19.1.0",
+    "@angular/compiler-cli": "^19.1.0",
+    "@angular/core": "^19.1.0",
+    "@angular/platform-browser": "^19.1.0",
+    "@angular/platform-browser-dynamic": "^19.1.0",
+    "ng-packagr": "^19.1.0",
+    "rxjs": "^7.8.1",
+    "zone.js": "^0.15.0",
+    "typescript": "5.8.3"
+  }
+}

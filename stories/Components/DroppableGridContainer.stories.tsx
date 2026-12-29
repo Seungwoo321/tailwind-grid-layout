@@ -1,13 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import { checkCollision } from '@tailwind-grid-layout/core'
 import { useState } from 'react'
-import { DroppableGridContainer } from '../../src/components/DroppableGridContainer'
-import type { GridItem } from '../../src/types'
-import { Card, CardContent, CardHeader, CardTitle } from '../../src/components/ui/card'
+import { DroppableGridContainer } from '../../packages/react/src/components/DroppableGridContainer'
+import type { GridItem } from '../../packages/react/src/types'
+import { Card, CardContent, CardHeader, CardTitle } from '../../packages/react/src/components/ui/card'
 
-/**
- * DroppableGridContainer는 외부에서 아이템을 드래그하여 그리드에 추가할 수 있는 컨테이너입니다.
- */
+function acceptDrop(items: GridItem[], candidate: GridItem) {
+  if (typeof candidate.id !== 'string' || items.some(item =>
+    item.id === candidate.id || checkCollision(item, candidate)
+  )) return items
+  return [...items, candidate]
+}
+
 const meta: Meta<typeof DroppableGridContainer> = {
   title: 'Components/DroppableGridContainer',
   component: DroppableGridContainer,
@@ -64,11 +69,8 @@ const availableWidgets: Widget[] = [
   { id: 'media', name: 'Media Widget', w: 3, h: 3, color: 'bg-slate-500' },
 ]
 
-/**
- * 기본 드래그 앤 드롭 예제입니다.
- * 왼쪽 패널에서 위젯을 드래그하여 그리드에 추가하세요.
- */
 export const Default: Story = {
+  parameters: { docs: { description: { story: "기본 드래그 앤 드롭 예제입니다.\n왼쪽 패널에서 위젯을 드래그하여 그리드에 추가하세요." } } },
   args: {
     cols: 12,
     rowHeight: 60,
@@ -80,11 +82,13 @@ export const Default: Story = {
       { id: '2', x: 3, y: 0, w: 3, h: 2 },
     ])
 
+    const [draggedWidget, setDraggedWidget] = useState<Widget>()
     const handleDrop = (newItem: GridItem) => {
-      setItems([...items, newItem])
+      setItems(items => acceptDrop(items, newItem))
     }
 
     const handleDragStart = (e: React.DragEvent, widget: Widget) => {
+      setDraggedWidget(widget)
       e.dataTransfer.setData(
         'application/json',
         JSON.stringify({
@@ -103,7 +107,6 @@ export const Default: Story = {
         <h1 className="text-2xl font-bold mb-4">Drag and Drop Example</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          {/* Widget Palette */}
           <div className="lg:col-span-1">
             <h2 className="text-lg font-semibold mb-3">Available Widgets</h2>
             <div className="space-y-2">
@@ -133,13 +136,13 @@ export const Default: Story = {
             </p>
           </div>
 
-          {/* Grid Area */}
           <div className="lg:col-span-3">
             <h2 className="text-lg font-semibold mb-3">Grid Area</h2>
-            <DroppableGridContainer
+            <DroppableGridContainer preventCollision
               {...args}
               items={items}
               onLayoutChange={setItems}
+              droppingItem={draggedWidget}
               onDrop={handleDrop}
               className="bg-white rounded-lg shadow-sm min-h-[400px]"
             >
@@ -161,7 +164,6 @@ export const Default: Story = {
           </div>
         </div>
 
-        {/* Instructions */}
         <div className="mt-8 p-4 bg-blue-50 rounded-lg">
           <h3 className="font-semibold mb-2">How to use:</h3>
           <ol className="list-decimal list-inside space-y-1 text-sm">
@@ -176,10 +178,8 @@ export const Default: Story = {
   },
 }
 
-/**
- * 드롭 프리뷰가 활성화된 예제입니다.
- */
 export const WithDropPreview: Story = {
+  parameters: { docs: { description: { story: "드롭 프리뷰가 활성화된 예제입니다." } } },
   render: () => {
     const [items, setItems] = useState<GridItem[]>([
       { id: '1', x: 0, y: 0, w: 4, h: 2 },
@@ -228,14 +228,14 @@ export const WithDropPreview: Story = {
           </div>
         </div>
 
-        <DroppableGridContainer
+        <DroppableGridContainer preventCollision
           items={items}
           cols={12}
           rowHeight={60}
           gap={16}
           droppingItem={isDragging && draggedSize ? draggedSize : undefined}
           onLayoutChange={setItems}
-          onDrop={(newItem) => setItems([...items, newItem])}
+          onDrop={(newItem) => setItems(items => acceptDrop(items, newItem))}
           className="bg-white rounded-lg shadow min-h-[400px]"
         >
           {(item) => (
@@ -256,10 +256,8 @@ export const WithDropPreview: Story = {
   },
 }
 
-/**
- * 아이템 삭제가 가능한 예제입니다.
- */
 export const WithRemove: Story = {
+  parameters: { docs: { description: { story: "아이템 삭제가 가능한 예제입니다." } } },
   render: () => {
     const [items, setItems] = useState<GridItem[]>([
       { id: '1', x: 0, y: 0, w: 4, h: 2 },
@@ -296,20 +294,22 @@ export const WithRemove: Story = {
           </div>
         </div>
 
-        <DroppableGridContainer
+        <DroppableGridContainer preventCollision
+          droppingItem={{ w: 3, h: 2 }}
           items={items}
           cols={12}
           rowHeight={60}
           gap={16}
           onLayoutChange={setItems}
-          onDrop={(newItem) => setItems([...items, newItem])}
+          onDrop={(newItem) => setItems(items => acceptDrop(items, newItem))}
           className="bg-white rounded-lg shadow min-h-[300px]"
         >
           {(item) => (
             <div className="h-full bg-slate-700 text-slate-100 rounded border border-slate-600 p-4 relative group overflow-auto">
               <button
+                aria-label={`Remove item ${item.id}`}
                 onClick={() => removeItem(item.id)}
-                className="absolute top-2 right-2 w-6 h-6 bg-white/20 hover:bg-white/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-2 right-2 w-6 h-6 bg-white/20 hover:bg-white/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
               >
                 ✕
               </button>

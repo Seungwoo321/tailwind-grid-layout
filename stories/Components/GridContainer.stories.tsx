@@ -1,14 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn, within, expect } from 'storybook/test'
 import { useState, useEffect } from 'react'
-import { GridContainer } from '../../src'
-import type { GridItem } from '../../src/types'
+import { GridContainer } from '../../packages/react/src'
+import type { GridItem } from '../../packages/react/src/types'
 
-/**
- * GridContainer는 드래그 앤 드롭, 리사이즈가 가능한 그리드 레이아웃 컨테이너입니다.
- *
- * React Grid Layout API와 호환되며, Tailwind CSS를 사용하여 스타일링됩니다.
- */
 const meta: Meta<typeof GridContainer> = {
   title: 'Components/GridContainer',
   component: GridContainer,
@@ -134,8 +129,7 @@ const meta: Meta<typeof GridContainer> = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// 기본 아이템
-const defaultItems: GridItem[] = [
+const initialTiles: GridItem[] = [
   { id: '1', x: 0, y: 0, w: 4, h: 2 },
   { id: '2', x: 4, y: 0, w: 4, h: 2 },
   { id: '3', x: 8, y: 0, w: 4, h: 2 },
@@ -143,7 +137,6 @@ const defaultItems: GridItem[] = [
   { id: '5', x: 6, y: 2, w: 6, h: 2 },
 ]
 
-// 렌더링 헬퍼 컴포넌트
 const GridContainerWithState = (props: React.ComponentProps<typeof GridContainer>) => {
   const [items, setItems] = useState(props.items)
 
@@ -169,13 +162,10 @@ const GridContainerWithState = (props: React.ComponentProps<typeof GridContainer
   )
 }
 
-/**
- * 기본 그리드 레이아웃입니다.
- * Controls 패널에서 다양한 옵션을 조정해보세요.
- */
 export const Default: Story = {
+  parameters: { docs: { description: { story: "기본 그리드 레이아웃입니다.\nControls 패널에서 다양한 옵션을 조정해보세요." } } },
   args: {
-    items: defaultItems,
+    items: initialTiles,
     cols: 12,
     rowHeight: 60,
     gap: 16,
@@ -191,10 +181,8 @@ export const Default: Story = {
   render: (args) => <GridContainerWithState {...args} />,
 }
 
-/**
- * 드래그가 비활성화된 그리드입니다.
- */
 export const DragDisabled: Story = {
+  parameters: { docs: { description: { story: "드래그가 비활성화된 그리드입니다." } } },
   args: {
     ...Default.args,
     isDraggable: false,
@@ -202,10 +190,8 @@ export const DragDisabled: Story = {
   render: (args) => <GridContainerWithState {...args} />,
 }
 
-/**
- * 리사이즈가 비활성화된 그리드입니다.
- */
 export const ResizeDisabled: Story = {
+  parameters: { docs: { description: { story: "리사이즈가 비활성화된 그리드입니다." } } },
   args: {
     ...Default.args,
     isResizable: false,
@@ -213,10 +199,8 @@ export const ResizeDisabled: Story = {
   render: (args) => <GridContainerWithState {...args} />,
 }
 
-/**
- * 8방향 리사이즈 핸들이 활성화된 그리드입니다.
- */
 export const AllResizeHandles: Story = {
+  parameters: { docs: { description: { story: "8방향 리사이즈 핸들이 활성화된 그리드입니다." } } },
   args: {
     ...Default.args,
     resizeHandles: ['s', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne'],
@@ -224,11 +208,8 @@ export const AllResizeHandles: Story = {
   render: (args) => <GridContainerWithState {...args} />,
 }
 
-/**
- * 충돌 방지 모드가 활성화된 그리드입니다.
- * 아이템을 드래그해도 다른 아이템을 밀어내지 않습니다.
- */
 export const PreventCollision: Story = {
+  parameters: { docs: { description: { story: "충돌 방지 모드가 활성화된 그리드입니다.\n아이템을 드래그해도 다른 아이템을 밀어내지 않습니다." } } },
   args: {
     ...Default.args,
     preventCollision: true,
@@ -236,10 +217,8 @@ export const PreventCollision: Story = {
   render: (args) => <GridContainerWithState {...args} />,
 }
 
-/**
- * 압축 없이 자유 배치가 가능한 그리드입니다.
- */
 export const NoCompaction: Story = {
+  parameters: { docs: { description: { story: "압축 없이 자유 배치가 가능한 그리드입니다." } } },
   args: {
     ...Default.args,
     compactType: null,
@@ -252,10 +231,8 @@ export const NoCompaction: Story = {
   render: (args) => <GridContainerWithState {...args} />,
 }
 
-/**
- * 수평 압축 모드입니다.
- */
 export const HorizontalCompact: Story = {
+  parameters: { docs: { description: { story: "수평 압축 모드입니다." } } },
   args: {
     ...Default.args,
     compactType: 'horizontal',
@@ -268,7 +245,6 @@ export const HorizontalCompact: Story = {
   render: (args) => <GridContainerWithState {...args} />,
 }
 
-// Static 아이템 포함
 const itemsWithStatic: GridItem[] = [
   { id: '1', x: 0, y: 0, w: 4, h: 2 },
   { id: '2', x: 4, y: 0, w: 4, h: 2, static: true },
@@ -277,11 +253,8 @@ const itemsWithStatic: GridItem[] = [
   { id: '5', x: 6, y: 2, w: 6, h: 2, static: true },
 ]
 
-/**
- * Static 아이템이 포함된 그리드입니다.
- * Static 아이템(회색)은 드래그/리사이즈가 불가능합니다.
- */
 export const WithStaticItems: Story = {
+  parameters: { docs: { description: { story: "Static 아이템이 포함된 그리드입니다.\nStatic 아이템(회색)은 드래그/리사이즈가 불가능합니다." } } },
   args: {
     ...Default.args,
     items: itemsWithStatic,
@@ -311,17 +284,14 @@ export const WithStaticItems: Story = {
   },
 }
 
-// Min/Max 제약 조건 아이템
 const itemsWithConstraints: GridItem[] = [
   { id: '1', x: 0, y: 0, w: 4, h: 2, minW: 2, minH: 2, maxW: 6 },
   { id: '2', x: 4, y: 0, w: 4, h: 2, minW: 3, maxH: 4 },
   { id: '3', x: 8, y: 0, w: 4, h: 2, minW: 2, minH: 1, maxW: 8, maxH: 6 },
 ]
 
-/**
- * Min/Max 크기 제약이 있는 아이템입니다.
- */
 export const WithConstraints: Story = {
+  parameters: { docs: { description: { story: "Min/Max 크기 제약이 있는 아이템입니다." } } },
   args: {
     ...Default.args,
     items: itemsWithConstraints,
@@ -351,10 +321,8 @@ export const WithConstraints: Story = {
   },
 }
 
-/**
- * 인터랙션 테스트가 포함된 스토리입니다.
- */
 export const InteractionTest: Story = {
+  parameters: { docs: { description: { story: "인터랙션 테스트가 포함된 스토리입니다." } } },
   args: {
     ...Default.args,
     items: [
@@ -366,25 +334,19 @@ export const InteractionTest: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
 
-    // 아이템이 렌더링되었는지 확인
     const item1 = canvas.getByTestId('grid-item-test-1')
     const item2 = canvas.getByTestId('grid-item-test-2')
 
     await expect(item1).toBeInTheDocument()
     await expect(item2).toBeInTheDocument()
 
-    // 아이템 텍스트 확인
     await expect(item1).toHaveTextContent('Item test-1')
     await expect(item2).toHaveTextContent('Item test-2')
   },
 }
 
-/**
- * 초기 레이아웃 기준 높이를 유지하는 그리드입니다.
- * `preserveInitialHeight={true}`와 `autoSize={false}`를 함께 사용하면
- * 초기 레이아웃 높이로 고정되어 부모가 더 작을 때 스크롤이 가능합니다.
- */
 export const PreserveInitialHeight: Story = {
+  parameters: { docs: { description: { story: "초기 레이아웃 기준 높이를 유지하는 그리드입니다.\n`preserveInitialHeight={true}`와 `autoSize={false}`를 함께 사용하면\n초기 레이아웃 높이로 고정되어 부모가 더 작을 때 스크롤이 가능합니다." } } },
   args: {
     ...Default.args,
     preserveInitialHeight: true,
@@ -414,11 +376,8 @@ export const PreserveInitialHeight: Story = {
   ),
 }
 
-/**
- * 8방향 리사이즈 핸들이 있는 그리드입니다.
- * NW (북서), NE (북동), SW (남서), SE (남동) 핸들을 포함한 모든 방향에서 리사이즈가 가능합니다.
- */
 export const AllDirectionResize: Story = {
+  parameters: { docs: { description: { story: "8방향 리사이즈 핸들이 있는 그리드입니다.\nNW (북서), NE (북동), SW (남서), SE (남동) 핸들을 포함한 모든 방향에서 리사이즈가 가능합니다." } } },
   args: {
     ...Default.args,
     resizeHandles: ['s', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne'],

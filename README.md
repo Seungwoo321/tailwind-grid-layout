@@ -1,10 +1,8 @@
 # Tailwind Grid Layout
 
-A modern, lightweight grid layout system for React built with Tailwind CSS. A powerful alternative to react-grid-layout with full feature parity and a smaller bundle size.
+Build draggable, resizable grids in React, Vue, Svelte and Angular with a shared TypeScript layout engine. The reference below covers React.
 
-[![npm version](https://img.shields.io/npm/v/tailwind-grid-layout.svg)](https://www.npmjs.com/package/tailwind-grid-layout)
-[![license](https://img.shields.io/npm/l/tailwind-grid-layout.svg)](https://github.com/Seungwoo321/tailwind-grid-layout/blob/main/LICENSE)
-[![bundle size](https://img.shields.io/bundlephobia/minzip/tailwind-grid-layout)](https://bundlephobia.com/package/tailwind-grid-layout)
+[v2 · React / Vue / Svelte / Angular](docs/frameworks.md) · [1.x → 2.0](docs/release-notes.md)
 
 > [Live Demo](https://tailwind-grid-layout.pages.dev/) | [Storybook](https://tailwind-grid-layout-storybook.pages.dev/)
 
@@ -14,8 +12,6 @@ A modern, lightweight grid layout system for React built with Tailwind CSS. A po
 
 ## Features
 
-- **Full Feature Parity** with react-grid-layout
-- **Lightweight** - Smaller bundle size (~15KB gzip)
 - **Tailwind Native** - Built with Tailwind CSS v4
 - **Responsive** - Works on all screen sizes
 - **Mobile Touch** - Full touch device support
@@ -25,20 +21,30 @@ A modern, lightweight grid layout system for React built with Tailwind CSS. A po
 ## Installation
 
 ```bash
-npm install tailwind-grid-layout
+npm install @tailwind-grid-layout/react@2 @tailwind-grid-layout/core@2
 ```
 
 ### Requirements
 
-- React 19+
-- Tailwind CSS 4.x
+- React 19.1.0
+- Tailwind CSS ^4.1.8
 
 ## Quick Start
 
+In your app’s `src/style.css` add the Tailwind sources below. Use a client component for the interactive grid.
+
+```css
+@import "tailwindcss";
+@source "../node_modules/@tailwind-grid-layout/core/dist";
+@source "../node_modules/@tailwind-grid-layout/react/dist";
+```
+
 ```tsx
+'use client'
+
 import { useState } from 'react'
-import { GridContainer } from 'tailwind-grid-layout'
-import type { GridItem } from 'tailwind-grid-layout'
+import { GridContainer } from '@tailwind-grid-layout/react'
+import type { GridItem } from '@tailwind-grid-layout/react'
 
 const initialItems: GridItem[] = [
   { id: '1', x: 0, y: 0, w: 3, h: 2 },
@@ -132,7 +138,7 @@ Basic grid container with drag and resize support.
 Responsive grid with breakpoint-based layouts.
 
 ```tsx
-import { ResponsiveGridContainer, WidthProvider } from 'tailwind-grid-layout'
+import { ResponsiveGridContainer, WidthProvider } from '@tailwind-grid-layout/react'
 
 const ResponsiveGrid = WidthProvider(ResponsiveGridContainer)
 
@@ -170,13 +176,20 @@ Inherits all GridContainer props except `items`, `cols`, and `onLayoutChange`.
 
 Grid with external drag-and-drop support.
 
+Treat each drop as a candidate. Check identity and placement before saving, including the row limit when configured.
+
 ```tsx
-import { DroppableGridContainer } from 'tailwind-grid-layout'
+import { checkCollision, DroppableGridContainer } from '@tailwind-grid-layout/react'
 
 <DroppableGridContainer
   items={items}
   droppingItem={{ w: 2, h: 2 }}
-  onDrop={(newItem) => setItems([...items, newItem])}
+  preventCollision
+  onDrop={candidate => setItems(current =>
+    current.some(item => item.id === candidate.id || checkCollision(item, candidate))
+      ? current
+      : [...current, candidate]
+  )}
 >
   {(item) => <div>Item {item.id}</div>}
 </DroppableGridContainer>
@@ -196,7 +209,7 @@ Inherits all GridContainer props except `onDrop`.
 HOC that provides width to ResponsiveGridContainer.
 
 ```tsx
-import { ResponsiveGridContainer, WidthProvider } from 'tailwind-grid-layout'
+import { ResponsiveGridContainer, WidthProvider } from '@tailwind-grid-layout/react'
 
 const ResponsiveGrid = WidthProvider(ResponsiveGridContainer)
 
@@ -250,25 +263,14 @@ Available resize handle positions:
 ## Utility Functions
 
 ```tsx
-import { generateLayouts, generateResponsiveLayouts } from 'tailwind-grid-layout'
+import { generateLayouts, generateResponsiveLayouts } from '@tailwind-grid-layout/react'
 
 // Generate layout from items
 const layout = generateLayouts(items)
 
 // Generate responsive layouts
-const responsiveLayouts = generateResponsiveLayouts(items, breakpoints, cols)
+const responsiveLayouts = generateResponsiveLayouts(items, { lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 })
 ```
-
-## Comparison with react-grid-layout
-
-| Feature | react-grid-layout | tailwind-grid-layout |
-|---------|-------------------|---------------------|
-| Bundle Size | ~30KB | ~15KB |
-| Tailwind Native | No | Yes |
-| TypeScript | Yes | Yes |
-| Touch Support | Yes | Yes |
-| Responsive | Yes | Yes |
-| External CSS | Required | Not needed |
 
 ## License
 

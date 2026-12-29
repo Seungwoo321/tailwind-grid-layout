@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [ main, develop ]
+    branches: [ main, develop, 'release/v*' ]
 
 jobs:
   test:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       matrix:
         node-version: [20.x, 22.x]
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,22 +28,23 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run linter
-        run: pnpm lint
+      - name: Verify packages
+        run: pnpm check
 
-      - name: Run tests
-        run: pnpm test
+      - name: Check packed adapters in Chromium
+        if: matrix.node-version == '22.x'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:browser
 
-      - name: Run test coverage
-        run: pnpm test:coverage
-
-      - name: Build library
-        run: pnpm build:lib
+      - name: Build Storybook
+        if: matrix.node-version == '22.x'
+        run: pnpm build:storybook
 
       - name: Upload coverage reports
         if: matrix.node-version == '20.x'
         uses: codecov/codecov-action@v4
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage/coverage-final.json
+          files: ./packages/*/coverage/coverage-final.json
           fail_ci_if_error: false

@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { GridContainer, GridItem } from 'tailwind-grid-layout'
+import { useState } from 'react'
+import { GridContainer, GridItem } from '@tailwind-grid-layout/react'
 
 export function BasicExample() {
   const [items, setItems] = useState<GridItem[]>([

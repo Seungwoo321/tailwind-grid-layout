@@ -1,8 +1,7 @@
 import React, { useState, useRef } from 'react'
-import { GridContainer } from 'tailwind-grid-layout'
-import type { GridItem } from 'tailwind-grid-layout'
+import { GridContainer } from '@tailwind-grid-layout/react'
+import type { GridItem } from '@tailwind-grid-layout/react'
 
-// Copy to clipboard helper
 const copyToClipboard = async (text: string) => {
   try {
     await navigator.clipboard.writeText(text)
@@ -12,8 +11,7 @@ const copyToClipboard = async (text: string) => {
   }
 }
 
-// Simple syntax highlighter for TSX/JSX
-function highlightCode(code: string, language: string): React.ReactNode[] {
+function highlightSnippet(code: string, language: string): React.ReactNode[] {
   if (language === 'bash') {
     return [<span key="bash" className="text-emerald-400">{code}</span>]
   }
@@ -23,52 +21,29 @@ function highlightCode(code: string, language: string): React.ReactNode[] {
     const parts: React.ReactNode[] = []
     let partIndex = 0
 
-    // Keywords
     const keywords = ['import', 'export', 'default', 'function', 'const', 'return', 'from']
-    // Types/Components (capitalized words)
     const componentRegex = /\b([A-Z][a-zA-Z]*)\b/g
-    // Strings
     const stringRegex = /(['"`])(?:(?!\1)[^\\]|\\.)*\1/g
-    // Numbers
     const numberRegex = /\b(\d+)\b/g
 
-    // Process line character by character with regex matches
     const tokens: { start: number; end: number; type: string; text: string }[] = []
 
-    // Find strings
-    let match
-    while ((match = stringRegex.exec(line)) !== null) {
-      tokens.push({ start: match.index, end: match.index + match[0].length, type: 'string', text: match[0] })
-    }
-
-    // Find keywords
-    keywords.forEach(kw => {
-      const kwRegex = new RegExp(`\\b(${kw})\\b`, 'g')
-      while ((match = kwRegex.exec(line)) !== null) {
-        if (!tokens.some(t => match!.index >= t.start && match!.index < t.end)) {
-          tokens.push({ start: match.index, end: match.index + match[0].length, type: 'keyword', text: match[0] })
+    function collect(type: string, pattern: RegExp) {
+      for (const match of line.matchAll(pattern)) {
+        const start = match.index
+        if (!tokens.some(t => start >= t.start && start < t.end)) {
+          tokens.push({ start, end: start + match[0].length, type, text: match[0] })
         }
       }
-    })
-
-    // Find components
-    while ((match = componentRegex.exec(line)) !== null) {
-      if (!tokens.some(t => match!.index >= t.start && match!.index < t.end)) {
-        tokens.push({ start: match.index, end: match.index + match[0].length, type: 'component', text: match[0] })
-      }
     }
 
-    // Find numbers
-    while ((match = numberRegex.exec(line)) !== null) {
-      if (!tokens.some(t => match!.index >= t.start && match!.index < t.end)) {
-        tokens.push({ start: match.index, end: match.index + match[0].length, type: 'number', text: match[0] })
-      }
-    }
+    collect('string', stringRegex)
+    collect('keyword', new RegExp('\\b(' + keywords.join('|') + ')\\b', 'g'))
+    collect('component', componentRegex)
+    collect('number', numberRegex)
 
-    // Sort tokens by position
     tokens.sort((a, b) => a.start - b.start)
 
-    // Build highlighted line
     let pos = 0
     tokens.forEach((token) => {
       if (token.start > pos) {
@@ -96,7 +71,6 @@ function highlightCode(code: string, language: string): React.ReactNode[] {
   })
 }
 
-// Code Block Component
 function CodeBlock({ code, language = 'bash' }: { code: string; language?: string }) {
   const [copied, setCopied] = useState(false)
 
@@ -111,7 +85,7 @@ function CodeBlock({ code, language = 'bash' }: { code: string; language?: strin
   return (
     <div className="relative group">
       <pre className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto text-sm font-mono">
-        <code>{highlightCode(code, language)}</code>
+        <code>{highlightSnippet(code, language)}</code>
       </pre>
       <button
         onClick={handleCopy}
@@ -132,7 +106,6 @@ function CodeBlock({ code, language = 'bash' }: { code: string; language?: strin
   )
 }
 
-// Feature Card Component
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
     <div className="p-6 bg-white rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all">
@@ -190,16 +163,18 @@ export function ShowcaseExample() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Hero Section */}
       <header className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900" />
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0wIDBoNjB2NjBIMHoiLz48cGF0aCBkPSJNMzYgMzRoLTJ2LTRoMnY0em0wLTZ2LTRoLTJ2NGgyem0tNiAwaC0ydjRoMnYtNHptMCA2aC0ydjRoMnYtNHoiIGZpbGw9IiMzMzQxNTUiIGZpbGwtb3BhY2l0eT0iLjMiLz48L2c+PC9zdmc+')] opacity-40" />
 
         <nav className="relative z-10 flex items-center justify-between px-6 py-4 max-w-7xl mx-auto">
-          <div className="text-white font-semibold text-xl">Tailwind Grid Layout</div>
+          <div className="flex items-center gap-2 text-white font-semibold text-xl">
+            <img src={new URL('../grid.svg', import.meta.url).href} width="36" height="36" alt="" />
+            Tailwind Grid Layout
+          </div>
           <div className="flex items-center gap-4">
-            <a href="https://www.npmjs.com/package/tailwind-grid-layout" target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-white transition-colors text-sm">npm</a>
-            <a href="https://seungwoo321.github.io/tailwind-grid-layout/storybook" target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-white transition-colors text-sm">Storybook</a>
+            <a href="https://www.npmjs.com/package/@tailwind-grid-layout/react" target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-white transition-colors text-sm">npm</a>
+            <a href="https://tailwind-grid-layout-storybook.pages.dev/" target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-white transition-colors text-sm">Storybook</a>
             <a href="https://github.com/Seungwoo321/tailwind-grid-layout" target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-white transition-colors" aria-label="GitHub">
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.71-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.93 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10.02 10.02 0 0022 12c0-5.523-4.477-10-10-10z" />
@@ -219,7 +194,7 @@ export function ShowcaseExample() {
               Drag, resize, and organize content with full touch support.
             </p>
             <div className="max-w-md mx-auto mb-8">
-              <CodeBlock code="npm install tailwind-grid-layout" />
+              <CodeBlock code="npm install @tailwind-grid-layout/react@2 @tailwind-grid-layout/core@2" />
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <button onClick={scrollToDemo} className="px-6 py-3 bg-white text-slate-900 rounded-lg font-medium hover:bg-slate-100 transition-colors">Try Demo</button>
@@ -234,7 +209,6 @@ export function ShowcaseExample() {
         </div>
       </header>
 
-      {/* Features Section */}
       <section className="py-20 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
@@ -252,7 +226,6 @@ export function ShowcaseExample() {
         </div>
       </section>
 
-      {/* Live Demo Section */}
       <section ref={demoRef} className="py-20 px-6 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
@@ -281,7 +254,6 @@ export function ShowcaseExample() {
         </div>
       </section>
 
-      {/* Quick Start Section */}
       <section className="py-20 px-6">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
@@ -291,13 +263,13 @@ export function ShowcaseExample() {
           <div className="space-y-6">
             <div>
               <h3 className="text-sm font-medium text-slate-500 mb-2">1. Install</h3>
-              <CodeBlock code="npm install tailwind-grid-layout" />
+              <CodeBlock code="npm install @tailwind-grid-layout/react@2 @tailwind-grid-layout/core@2" />
             </div>
             <div>
               <h3 className="text-sm font-medium text-slate-500 mb-2">2. Import and Use</h3>
               <CodeBlock language="tsx" code={`import { useState } from 'react'
-import { GridContainer } from 'tailwind-grid-layout'
-import type { GridItem } from 'tailwind-grid-layout'
+import { GridContainer } from '@tailwind-grid-layout/react'
+import type { GridItem } from '@tailwind-grid-layout/react'
 
 const initialItems: GridItem[] = [
   { id: 'revenue', x: 0, y: 0, w: 3, h: 2 },
@@ -329,7 +301,6 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Comparison Section */}
       <section className="py-20 px-6 bg-white">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
@@ -358,7 +329,6 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="py-12 px-6 bg-slate-900 text-white">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
@@ -368,8 +338,8 @@ export default function Dashboard() {
             </div>
             <div className="flex items-center gap-6">
               <a href="https://github.com/Seungwoo321/tailwind-grid-layout" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors text-sm">GitHub</a>
-              <a href="https://www.npmjs.com/package/tailwind-grid-layout" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors text-sm">npm</a>
-              <a href="https://seungwoo321.github.io/tailwind-grid-layout/storybook" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors text-sm">Storybook</a>
+              <a href="https://www.npmjs.com/package/@tailwind-grid-layout/react" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors text-sm">npm</a>
+              <a href="https://tailwind-grid-layout-storybook.pages.dev/" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors text-sm">Storybook</a>
             </div>
           </div>
           <div className="mt-8 pt-8 border-t border-slate-800 text-center text-slate-500 text-sm">

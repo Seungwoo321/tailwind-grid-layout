@@ -1,0 +1,62 @@
+{
+  "name": "@tailwind-grid-layout/vue",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Vue 3 adapter for @tailwind-grid-layout/core \u2014 a Tailwind CSS grid layout system with drag, resize, and responsive support.",
+  "keywords": [
+    "vue",
+    "vue3",
+    "grid",
+    "layout",
+    "tailwind",
+    "tailwindcss",
+    "drag",
+    "drop",
+    "resize",
+    "responsive"
+  ],
+  "homepage": "https://github.com/Seungwoo321/tailwind-grid-layout",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Seungwoo321/tailwind-grid-layout.git",
+    "directory": "packages/vue"
+  },
+  "license": "MIT",
+  "author": "Seungwoo321",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tailwind-grid-layout/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^4.1.8",
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@vue/test-utils": "^2.4.6",
+    "vue": "^3.5.13"
+  }
+}

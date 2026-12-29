@@ -1,0 +1,29 @@
+@import "tailwindcss" source(none);
+@source "./index.html";
+@source "./node_modules/@tailwind-grid-layout";
+
+section {
+  @apply rounded-2xl bg-white p-4 shadow-sm;
+}
+
+h2 {
+  @apply mb-3 font-semibold;
+}
+
+section > [id] {
+  @apply block h-64 w-[496px] rounded-xl bg-slate-50;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.tile {
+  @apply grid h-full place-items-center rounded-lg bg-indigo-200 font-medium text-indigo-950;
+}
+
+:where(#vue) .tile { @apply bg-emerald-200 text-emerald-950; }
+:where(#svelte) .tile { @apply bg-orange-200 text-orange-950; }
+:where(#angular) .tile { @apply bg-rose-200 text-rose-950; }
+
+section [data-grid-id="Fixed"] .tile {
+  @apply bg-slate-200 text-slate-700;
+}

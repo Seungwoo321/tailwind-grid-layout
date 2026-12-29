@@ -40,6 +40,11 @@ lerna-debug.log*
 !.vscode/extensions.json
 .idea
 .claude/
+!/.claude/
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/improve-environment
 *.suo
 *.ntvs*
 *.njsproj
@@ -67,3 +72,9 @@ docs-dist/
 # Vitest
 *.timestamp-*
 .playwright-mcp/
+
+# Svelte build artifacts
+.svelte-kit/
+packages/*/.svelte-kit/
+
+.local/

@@ -1,12 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { useState } from 'react'
-import { GridContainer } from '../../src'
-import type { GridItem } from '../../src/types'
+import { GridContainer } from '../../packages/react/src'
+import type { GridItem } from '../../packages/react/src/types'
 
-/**
- * 충돌(Collision) 동작을 제어하는 다양한 옵션을 테스트합니다.
- */
 const meta: Meta<typeof GridContainer> = {
   title: 'Features/Collision',
   component: GridContainer,
@@ -35,12 +32,8 @@ const defaultItems: GridItem[] = [
   { id: '5', x: 5, y: 3, w: 4, h: 2 },
 ]
 
-/**
- * ## preventCollision = false (기본값)
- *
- * 아이템을 드래그하면 다른 아이템들이 자동으로 밀려납니다.
- */
 export const PushMode: Story = {
+  parameters: { docs: { description: { story: "## preventCollision = false (기본값)\n\n아이템을 드래그하면 다른 아이템들이 자동으로 밀려납니다." } } },
   args: {
     items: defaultItems,
     cols: 12,
@@ -77,12 +70,8 @@ export const PushMode: Story = {
   },
 }
 
-/**
- * ## preventCollision = true
- *
- * 아이템을 드래그해도 다른 아이템을 밀어내지 않습니다.
- */
 export const BlockMode: Story = {
+  parameters: { docs: { description: { story: "## preventCollision = true\n\n아이템을 드래그해도 다른 아이템을 밀어내지 않습니다." } } },
   args: {
     items: defaultItems,
     cols: 12,
@@ -119,12 +108,8 @@ export const BlockMode: Story = {
   },
 }
 
-/**
- * ## allowOverlap = true
- *
- * 아이템들이 서로 겹칠 수 있습니다.
- */
 export const OverlapMode: Story = {
+  parameters: { docs: { description: { story: "## allowOverlap = true\n\n아이템들이 서로 겹칠 수 있습니다." } } },
   args: {
     items: [
       { id: '1', x: 0, y: 0, w: 4, h: 3 },
@@ -174,10 +159,8 @@ const itemsWithStatic: GridItem[] = [
   { id: '4', x: 8, y: 3, w: 3, h: 2 },
 ]
 
-/**
- * ## Static 아이템과의 충돌
- */
 export const WithStaticItem: Story = {
+  parameters: { docs: { description: { story: "## Static 아이템과의 충돌" } } },
   args: {
     items: itemsWithStatic,
     cols: 12,
@@ -219,10 +202,8 @@ export const WithStaticItem: Story = {
   },
 }
 
-/**
- * ## 비교: preventCollision true vs false
- */
 export const Comparison: Story = {
+  parameters: { docs: { description: { story: "## 비교: preventCollision true vs false" } } },
   render: () => {
     const [itemsPrevent, setItemsPrevent] = useState<GridItem[]>([
       { id: '1', x: 0, y: 0, w: 3, h: 2 },

@@ -1,123 +1,59 @@
+import sourceComments from './scripts/source-comments.mjs'
+import strictComments from './scripts/strict-comments.mjs'
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import storybook from 'eslint-plugin-storybook'
 
+const tests = ['**/*.{test,spec}.{ts,tsx}']
+
 export default tseslint.config(
-  // Ignore patterns
-  {
-    ignores: [
-      'dist/**',
-      'node_modules/**',
-      'coverage/**',
-      'storybook-static/**',
-      'site-dist/**',
-      '*.config.js',
-      '*.config.ts',
-      '.storybook/**',
-      '**/*.test.ts',
-      '**/*.test.tsx',
-      '**/*.spec.ts',
-      '**/*.spec.tsx',
-      '__tests__/**',
-      'scripts/**/*.js'
-    ]
-  },
-  
-  // Base configurations
+  { ignores: ['**/dist/**', '**/.svelte-kit/**', '**/node_modules/**', '**/coverage/**',
+    '**/.local/**', 'storybook-static/**', 'site-dist/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  
-  // React configuration
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
-    plugins: {
-      'react': react,
-      'react-hooks': reactHooks
-    },
-    languageOptions: {
-      parserOptions: {
-        ecmaFeatures: {
-          jsx: true
-        }
-      }
-    },
     rules: {
-      // TypeScript rules
-      '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/explicit-module-boundary-types': 'off',
+      '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': ['error', {
-        argsIgnorePattern: '^_',
-        varsIgnorePattern: '^_'
+        argsIgnorePattern: '^_', varsIgnorePattern: '^_'
       }],
-      
-      // React rules
-      'react/react-in-jsx-scope': 'off',
-      'react/prop-types': 'off',
-      'react/display-name': 'off',
-      
-      // React Hooks rules
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
-      
-      // General rules
-      'no-unused-vars': 'off', // Use TypeScript's no-unused-vars instead
-      'no-undef': 'off' // TypeScript handles this
-    },
-    settings: {
-      react: {
-        version: '19.1.0'
-      }
+      'no-unused-vars': 'off',
+      'no-undef': 'off'
     }
   },
-  
-  // Storybook configuration
-  ...(storybook.configs['flat/recommended'] || []),
-  
-  // Test files
   {
-    files: ['**/*.test.ts', '**/*.test.tsx', 'scripts/**/*.js'],
+    files: ['**/*.{js,jsx,ts,tsx}'],
+    ignores: ['packages/vue/**/*.{ts,tsx}'],
+    plugins: { react, 'react-hooks': reactHooks },
+    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error'
+    },
+    settings: { react: { version: '19.1.0' } }
+  },
+  ...storybook.configs['flat/recommended'],
+  {
+    files: tests,
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': 'off',
-      '@typescript-eslint/no-unsafe-function-type': 'off',
-      '@typescript-eslint/ban-ts-comment': 'off',
-      'react-hooks/rules-of-hooks': 'off',
-      'react-hooks/exhaustive-deps': 'off'
+      '@typescript-eslint/no-unsafe-function-type': 'off'
     }
   },
-  
-  // Stories files
   {
     files: ['**/*.stories.ts', '**/*.stories.tsx'],
-    rules: {
-      'react-hooks/rules-of-hooks': 'off',
-      '@typescript-eslint/no-explicit-any': 'off'
-    }
+    rules: { 'react-hooks/rules-of-hooks': 'off' }
   },
-  
-  // Examples
-  {
-    files: ['examples/**/*.ts', 'examples/**/*.tsx'],
-    rules: {
-      '@typescript-eslint/no-explicit-any': 'off'
-    }
-  },
-  
-  // Node.js scripts
   {
     files: ['**/*.cjs'],
     languageOptions: {
       globals: {
-        require: 'readonly',
-        module: 'readonly',
-        exports: 'readonly',
-        __dirname: 'readonly',
-        __filename: 'readonly',
-        console: 'readonly',
-        process: 'readonly',
-        Buffer: 'readonly',
+        require: 'readonly', module: 'readonly', exports: 'readonly', __dirname: 'readonly',
+        __filename: 'readonly', console: 'readonly', process: 'readonly', Buffer: 'readonly',
         global: 'readonly'
       }
     },
@@ -125,5 +61,11 @@ export default tseslint.config(
       '@typescript-eslint/no-require-imports': 'off',
       'no-undef': 'error'
     }
-  }
+  },
+  {
+    ...strictComments,
+    files: ['**/*.{css,html,svelte,json}'],
+    processor: sourceComments
+  },
+  { ...strictComments, files: ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'] }
 )

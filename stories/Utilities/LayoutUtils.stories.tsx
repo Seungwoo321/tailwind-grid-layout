@@ -1,13 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { ResponsiveGridContainer, WidthProvider, generateLayouts, generateResponsiveLayouts } from '../../src'
-import type { GridItem } from '../../src/types'
+import { ResponsiveGridContainer, WidthProvider, generateLayouts, generateResponsiveLayouts } from '../../packages/react/src'
+import type { GridItem } from '../../packages/react/src/types'
 
 const ResponsiveGridWithWidth = WidthProvider(ResponsiveGridContainer)
 
-/**
- * 레이아웃 생성 및 관리를 위한 유틸리티 함수들입니다.
- */
 const meta: Meta<typeof ResponsiveGridContainer> = {
   title: 'Utilities/Layout Utils',
   component: ResponsiveGridContainer,
@@ -36,17 +33,8 @@ const sampleItems: GridItem[] = [
   { id: 'footer', x: 0, y: 8, w: 12, h: 2 },
 ]
 
-/**
- * ## generateLayouts
- *
- * 단일 레이아웃을 모든 브레이크포인트에 동일하게 적용합니다.
- *
- * ```ts
- * const layouts = generateLayouts(items)
- * // { lg: items, md: items, sm: items, xs: items, xxs: items }
- * ```
- */
 export const GenerateLayouts: Story = {
+  parameters: { docs: { description: { story: "## generateLayouts\n\n단일 레이아웃을 모든 브레이크포인트에 동일하게 적용합니다.\n\n```ts\nconst layouts = generateLayouts(items)\n// { lg: items, md: items, sm: items, xs: items, xxs: items }\n```" } } },
   render: () => {
     const layouts = generateLayouts(sampleItems)
 
@@ -77,6 +65,7 @@ const layouts = generateLayouts(items)
         <div>
           <h3 className="font-semibold mb-2">Result</h3>
           <ResponsiveGridWithWidth
+            cols={{ lg: 12, md: 12, sm: 12, xs: 12, xxs: 12 }}
             layouts={layouts}
             rowHeight={40}
             gap={8}
@@ -101,18 +90,8 @@ const layouts = generateLayouts(items)
   },
 }
 
-/**
- * ## generateResponsiveLayouts
- *
- * 브레이크포인트별 컬럼 수에 맞게 레이아웃을 자동 조정합니다.
- *
- * ```ts
- * const layouts = generateResponsiveLayouts(items, {
- *   lg: 12, md: 10, sm: 6, xs: 4, xxs: 2
- * })
- * ```
- */
 export const GenerateResponsiveLayouts: Story = {
+  parameters: { docs: { description: { story: "## generateResponsiveLayouts\n\n브레이크포인트별 컬럼 수에 맞게 레이아웃을 자동 조정합니다.\n\n```ts\nconst layouts = generateResponsiveLayouts(items, {\n  lg: 12, md: 10, sm: 6, xs: 4, xxs: 2\n})\n```" } } },
   render: () => {
     const colsConfig = { lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 }
     const layouts = generateResponsiveLayouts(sampleItems, colsConfig)
@@ -192,20 +171,10 @@ const layouts = generateResponsiveLayouts(items, {
   },
 }
 
-/**
- * ## WidthProvider
- *
- * 컨테이너 너비를 자동으로 감지하는 HOC입니다.
- *
- * ```tsx
- * const ResponsiveGrid = WidthProvider(ResponsiveGridContainer)
- *
- * <ResponsiveGrid layouts={layouts} ... />
- * ```
- */
 export const WidthProviderDemo: Story = {
+  parameters: { docs: { description: { story: "## WidthProvider\n\n컨테이너 너비를 자동으로 감지하는 HOC입니다.\n\n```tsx\nconst ResponsiveGrid = WidthProvider(ResponsiveGridContainer)\n\n<ResponsiveGrid layouts={layouts} ... />\n```" } } },
   render: () => {
-    const layouts = generateLayouts([
+    const layouts = generateResponsiveLayouts([
       { id: '1', x: 0, y: 0, w: 4, h: 2 },
       { id: '2', x: 4, y: 0, w: 4, h: 2 },
       { id: '3', x: 8, y: 0, w: 4, h: 2 },
@@ -223,7 +192,7 @@ export const WidthProviderDemo: Story = {
         <div className="p-4 bg-gray-100 rounded-lg">
           <h3 className="font-semibold mb-2">Code</h3>
           <pre className="text-sm bg-white p-3 rounded overflow-x-auto">
-{`import { ResponsiveGridContainer, WidthProvider } from 'tailwind-grid-layout'
+{`import { ResponsiveGridContainer, WidthProvider } from '../../packages/react/src'
 
 // HOC로 감싸기
 const ResponsiveGrid = WidthProvider(ResponsiveGridContainer)
@@ -261,15 +230,11 @@ const ResponsiveGrid = WidthProvider(ResponsiveGridContainer)
   },
 }
 
-/**
- * ## measureBeforeMount
- *
- * 마운트 전 너비를 측정하여 레이아웃 시프트를 방지합니다.
- */
 export const MeasureBeforeMount: Story = {
+  parameters: { docs: { description: { story: "## measureBeforeMount\n\n마운트 전 너비를 측정하여 레이아웃 시프트를 방지합니다." } } },
   render: () => {
     const ResponsiveGridMeasured = WidthProvider(ResponsiveGridContainer)
-    const layouts = generateLayouts([
+    const layouts = generateResponsiveLayouts([
       { id: 'A', x: 0, y: 0, w: 4, h: 2 },
       { id: 'B', x: 4, y: 0, w: 4, h: 2 },
       { id: 'C', x: 8, y: 0, w: 4, h: 2 },
